@@ -1,0 +1,296 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>Expense Tracker — HTML, CSS &amp; JavaScript Project</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#eef0f4; --surface:#ffffff; --surface2:#f6f7f9; --ink:#131722; --muted:#5c6575; --line:#dde1e9;
+  --brand:#4338ca; --brand-ink:#ffffff;
+  --w:#0284c7; --e:#059669; --j:#7c3aed; --g:#111827; --q:#d97706;
+  --danger:#dc2626; --ok:#059669;
+  --radius:16px; --shadow:0 10px 30px rgba(19,23,34,.08);
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#0c0f14; --surface:#151a22; --surface2:#1b212c; --ink:#eef1f6; --muted:#9aa5b5; --line:#262e3b;
+    --brand:#818cf8; --brand-ink:#0c0f14; --g:#e5e7eb;
+    --shadow:0 10px 30px rgba(0,0,0,.45);
+  }
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:"Plus Jakarta Sans",system-ui,sans-serif;background:var(--bg);color:var(--ink);padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));-webkit-font-smoothing:antialiased}
+button,[role="button"],select,input,textarea{font-family:inherit}
+button,select,input:not([type="checkbox"]){min-height:44px}
+.mono{font-family:"JetBrains Mono",monospace}
+a{color:var(--brand)}
+.wrap{max-width:1080px;margin:0 auto;padding:0 16px 48px}
+
+/* ---------- Top bar ---------- */
+.topbar{position:sticky;top:0;z-index:50;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.topbar-in{max-width:1080px;margin:0 auto;padding:12px 16px 10px}
+.brandrow{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.brandrow h1{font-size:19px;margin:0;font-weight:800;letter-spacing:-.02em}
+.brandrow h1 span{color:var(--brand)}
+.brandrow p{margin:0;color:var(--muted);font-size:13px;font-weight:500}
+nav.tabs{display:flex;gap:8px;overflow-x:auto;padding:10px 2px 4px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+nav.tabs::-webkit-scrollbar{display:none}
+.tab{flex:0 0 auto;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:0 16px;font-size:13.5px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:7px;min-height:40px}
+.tab .dot{width:9px;height:9px;border-radius:50%;background:var(--c,#888)}
+.tab[aria-selected="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.tab[aria-selected="true"] .dot{background:var(--c)}
+
+/* ---------- Views ---------- */
+.view{display:none;padding-top:22px}
+.view.active{display:block}
+.view-head{margin-bottom:16px}
+.view-head h2{font-size:26px;margin:0 0 4px;letter-spacing:-.02em;font-weight:800}
+.view-head p{margin:0;color:var(--muted);font-size:14.5px;line-height:1.5;max-width:640px}
+
+/* ---------- Hub ---------- */
+.hub-hero{background:var(--ink);color:var(--bg);border-radius:20px;padding:26px 22px;margin-top:22px}
+.hub-hero h2{margin:0 0 8px;font-size:clamp(24px,5vw,36px);letter-spacing:-.02em;line-height:1.15}
+.hub-hero p{margin:0;opacity:.75;font-size:15px;line-height:1.6;max-width:560px}
+.hub-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px;margin-top:16px}
+.proj{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:20px;text-align:left;cursor:pointer;width:100%;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:8px}
+.proj:active{transform:scale(.99)}
+.proj .num{font-family:"JetBrains Mono",monospace;font-size:12px;font-weight:700;color:var(--c);letter-spacing:.08em}
+.proj h3{margin:0;font-size:18px;font-weight:800;letter-spacing:-.01em}
+.proj p{margin:0;color:var(--muted);font-size:13.5px;line-height:1.55;flex:1}
+.proj .go{font-weight:800;font-size:13.5px;color:var(--c)}
+.proj .tags{display:flex;gap:6px;flex-wrap:wrap}
+.tag{font-size:11px;font-weight:700;background:var(--surface2);border:1px solid var(--line);border-radius:999px;padding:4px 9px;color:var(--muted)}
+
+/* ---------- Generic cards/forms ---------- */
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:18px;box-shadow:var(--shadow)}
+.card h3{margin:0 0 12px;font-size:15px;font-weight:800}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+@media(max-width:760px){.grid2,.grid3{grid-template-columns:1fr}}
+label.f{display:block;font-size:12.5px;font-weight:700;color:var(--muted);margin-bottom:6px}
+input[type="text"],input[type="number"],input[type="date"],select,textarea{width:100%;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);border-radius:11px;padding:10px 12px;font-size:15px;outline:none}
+input:focus,select:focus,textarea:focus{border-color:var(--brand)}
+.btn{border:none;border-radius:11px;padding:0 18px;font-size:14.5px;font-weight:800;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px}
+.btn.primary{background:var(--brand);color:var(--brand-ink)}
+.btn.ink{background:var(--ink);color:var(--bg)}
+.btn.ghost{background:var(--surface2);color:var(--ink);border:1.5px solid var(--line)}
+.btn.danger{background:transparent;color:var(--danger);border:1.5px solid var(--line)}
+.btn.small{min-height:38px;padding:0 13px;font-size:13px;border-radius:9px}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.stat{background:var(--surface2);border:1px solid var(--line);border-radius:13px;padding:14px}
+.stat .v{font-size:24px;font-weight:800;letter-spacing:-.02em}
+.stat .k{font-size:12px;font-weight:700;color:var(--muted);margin-top:2px}
+.empty{border:1.5px dashed var(--line);border-radius:13px;padding:26px 16px;text-align:center;color:var(--muted);font-size:14px;line-height:1.6}
+.msg{font-size:13.5px;font-weight:600;border-radius:10px;padding:10px 12px;display:none}
+.msg.show{display:block}
+.msg.err{background:#fef2f2;color:#991b1b;border:1px solid #fecaca}
+.msg.ok{background:#ecfdf5;color:#065f46;border:1px solid #a7f3d0}
+@media (prefers-color-scheme: dark){.msg.err{background:#2a1215;color:#fca5a5;border-color:#7f1d1d}.msg.ok{background:#0b241c;color:#6ee7b7;border-color:#065f46}}
+.pill{display:inline-flex;align-items:center;font-size:11.5px;font-weight:800;border-radius:999px;padding:4px 10px;white-space:nowrap}
+.rowitem{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.rowitem:last-child{border-bottom:none}
+.iconbtn{border:1.5px solid var(--line);background:var(--surface);color:var(--muted);border-radius:9px;min-width:38px;min-height:38px;cursor:pointer;font-size:15px;display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto}
+.searchrow{display:flex;gap:10px;flex-wrap:wrap}
+.searchrow input{flex:1;min-width:200px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.chip{border:1.5px solid var(--line);background:var(--surface);border-radius:999px;padding:0 14px;min-height:36px;font-size:13px;font-weight:700;cursor:pointer;color:var(--ink)}
+
+/* ---------- Weather ---------- */
+.wx-now{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.wx-temp{font-size:64px;font-weight:800;letter-spacing:-.04em;line-height:1}
+.wx-icon{font-size:56px;line-height:1}
+.wx-meta{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px;margin-top:14px}
+.wx-days{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:10px}
+.wx-day{background:var(--surface2);border:1px solid var(--line);border-radius:13px;padding:12px;text-align:center}
+.wx-day .d{font-weight:800;font-size:13px}
+.wx-day .i{font-size:28px;margin:6px 0}
+.wx-day .t{font-size:13px;font-weight:700}
+.wx-day .t span{color:var(--muted);font-weight:600}
+.wx-day .r{font-size:11.5px;color:var(--w);font-weight:700;margin-top:3px}
+
+/* ---------- Expense ---------- */
+.bar-wrap{display:flex;align-items:flex-end;gap:6px;height:150px;padding-top:8px}
+.bar-col{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;height:100%;justify-content:flex-end;min-width:0}
+.bar{width:100%;max-width:44px;background:var(--e);border-radius:7px 7px 3px 3px;min-height:3px}
+.bar-col .bl{font-size:10.5px;color:var(--muted);font-weight:700;white-space:nowrap}
+.bar-col .bv{font-size:10.5px;font-weight:800;white-space:nowrap}
+.catbar{margin-bottom:12px}
+.catbar .top{display:flex;justify-content:space-between;font-size:13px;font-weight:700;margin-bottom:5px}
+.catbar .track{height:10px;background:var(--surface2);border:1px solid var(--line);border-radius:99px;overflow:hidden}
+.catbar .fill{height:100%;border-radius:99px}
+
+/* ---------- Jobs ---------- */
+.status-Applied{background:#e0e7ff;color:#3730a3}.status-Interview{background:#fef3c7;color:#92400e}.status-Offer{background:#d1fae5;color:#065f46}.status-Rejected{background:#fee2e2;color:#991b1b}
+@media (prefers-color-scheme: dark){.status-Applied{background:#1e1b4b;color:#a5b4fc}.status-Interview{background:#3a2a05;color:#fcd34d}.status-Offer{background:#052e1b;color:#6ee7b7}.status-Rejected{background:#3b0d0d;color:#fca5a5}}
+
+/* ---------- GitHub ---------- */
+.gh-head{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.gh-head img{width:84px;height:84px;border-radius:50%;border:2px solid var(--line)}
+.langrow{display:flex;align-items:center;gap:10px;margin-bottom:9px;font-size:13px;font-weight:700}
+.langrow .track{flex:1;height:9px;background:var(--surface2);border:1px solid var(--line);border-radius:99px;overflow:hidden}
+.langrow .fill{height:100%}
+.repo{border:1px solid var(--line);border-radius:12px;padding:13px 14px;background:var(--surface2)}
+.repo a{font-weight:800;text-decoration:none;font-size:14.5px}
+.repo p{margin:5px 0 8px;color:var(--muted);font-size:13px;line-height:1.5}
+.repo .meta{display:flex;gap:14px;font-size:12.5px;font-weight:700;color:var(--muted);flex-wrap:wrap}
+
+/* ---------- Queue ---------- */
+.dept-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+@media(max-width:640px){.dept-grid{grid-template-columns:1fr}}
+.dept{border:2px solid var(--line);background:var(--surface);border-radius:14px;padding:14px;cursor:pointer;text-align:left;color:var(--ink);min-height:44px}
+.dept[aria-pressed="true"]{border-color:var(--q);background:color-mix(in srgb,var(--q) 8%,var(--surface))}
+.dept b{font-size:15px;display:block}
+.dept span{font-size:12.5px;color:var(--muted);font-weight:600}
+.token-big{font-family:"JetBrains Mono",monospace;font-size:52px;font-weight:700;letter-spacing:-.02em;line-height:1}
+.serving-banner{display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--ink);color:var(--bg);border-radius:14px;padding:16px 18px;flex-wrap:wrap}
+.serving-banner .n{font-family:"JetBrains Mono",monospace;font-size:34px;font-weight:700}
+.qitem{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid var(--line)}
+.qitem:last-child{border-bottom:none}
+.qitem .tk{font-family:"JetBrains Mono",monospace;font-weight:700;font-size:16px;background:var(--surface2);border:1px solid var(--line);border-radius:9px;padding:6px 10px;min-width:64px;text-align:center}
+.qitem.mine{background:color-mix(in srgb,var(--q) 10%,transparent);border-radius:10px;padding-left:8px;padding-right:8px}
+footer{max-width:1080px;margin:0 auto;padding:0 16px 30px;color:var(--muted);font-size:12.5px;line-height:1.6}
+.spinner{width:18px;height:18px;border:3px solid var(--line);border-top-color:var(--brand);border-radius:50%;animation:spin .7s linear infinite;display:none}
+.spinner.on{display:inline-block}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-in">
+    <div class="brandrow">
+      <h1>Expense Tracker <span>&middot; HTML &middot; CSS &middot; JavaScript</span></h1>
+      <p>Track daily spending with categories, totals and charts. Your data stays in your browser.</p>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+
+<section class="view active" id="view-expense">
+  <div class="view-head"><h2>💰 Expense Tracker</h2><p>Add your daily expenses, organise them by category, and watch the charts update. Your data is saved in this browser on this device.</p></div>
+  <div class="grid3" style="margin-bottom:14px">
+    <div class="stat"><div class="v" id="ex-total">₹0</div><div class="k">Total spent</div></div>
+    <div class="stat"><div class="v" id="ex-month">₹0</div><div class="k">This month</div></div>
+    <div class="stat"><div class="v" id="ex-count">0</div><div class="k">Entries</div></div>
+  </div>
+  <div class="grid2">
+    <div class="card">
+      <h3>Add an expense</h3>
+      <div style="display:grid;gap:12px">
+        <div><label class="f" for="ex-title">What was it for?</label><input type="text" id="ex-title" placeholder="e.g. Lunch, Bus ticket, Recharge" /></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+          <div><label class="f" for="ex-amt">Amount (₹)</label><input type="number" id="ex-amt" min="1" step="any" placeholder="0" /></div>
+          <div><label class="f" for="ex-date">Date</label><input type="date" id="ex-date" /></div>
+        </div>
+        <div><label class="f" for="ex-cat">Category</label><select id="ex-cat"></select></div>
+        <div class="msg" id="ex-msg"></div>
+        <button class="btn primary" id="ex-add" style="background:var(--e);color:#fff">+ Add expense</button>
+      </div>
+      <h3 style="margin-top:22px">Manage categories</h3>
+      <div class="searchrow">
+        <input type="text" id="ex-newcat" placeholder="New category name" aria-label="New category name" />
+        <button class="btn ghost" id="ex-addcat">Add</button>
+      </div>
+      <div class="chips" id="ex-cats"></div>
+    </div>
+    <div style="display:grid;gap:14px;align-content:start">
+      <div class="card"><h3>Spending — last 7 days</h3><div id="ex-chart"></div></div>
+      <div class="card"><h3>By category</h3><div id="ex-cat-chart"></div></div>
+    </div>
+  </div>
+  <div class="card" style="margin-top:14px">
+    <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between">
+      <h3 style="margin:0">All expenses</h3>
+      <select id="ex-filter" style="width:auto;min-width:150px" aria-label="Filter by category"></select>
+    </div>
+    <div id="ex-list" style="margin-top:6px"></div>
+  </div>
+</section>
+
+</div>
+
+<footer>Expense data never leaves this device — it is stored only in your browser (localStorage).</footer>
+
+<script>
+
+"use strict";
+const $ = s => document.querySelector(s);
+const $$ = s => Array.from(document.querySelectorAll(s));
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const inr = n => "₹" + Number(n||0).toLocaleString("en-IN",{maximumFractionDigits:0});
+function showMsg(el, text, ok){ el.textContent = text; el.className = "msg show " + (ok ? "ok" : "err"); if(ok) setTimeout(()=>el.classList.remove("show"), 2600); }
+function store(key, fallback){ try{ const v = localStorage.getItem(key); return v ? JSON.parse(v) : fallback; }catch(e){ return fallback; } }
+function save(key, val){ try{ localStorage.setItem(key, JSON.stringify(val)); }catch(e){} }
+
+/* ================= 2) EXPENSE TRACKER ================= */
+const EX_KEY = "fiveprojects.expenses.v1", CAT_KEY = "fiveprojects.expenseCats.v1";
+const CAT_COLORS = ["#059669","#0284c7","#7c3aed","#d97706","#db2777","#0891b2","#65a30d","#dc2626","#4f46e5","#0d9488"];
+let expenses = store(EX_KEY, []);
+let categories = store(CAT_KEY, ["Food","Travel","Shopping","Bills","Health","Other"]);
+$("#ex-date").value = new Date().toISOString().slice(0,10);
+function catColor(c){ const i = Math.max(0, categories.indexOf(c)); return CAT_COLORS[i % CAT_COLORS.length]; }
+function renderCats(){
+  $("#ex-cat").innerHTML = categories.map(c => '<option>' + esc(c) + '</option>').join("");
+  $("#ex-filter").innerHTML = '<option value="">All categories</option>' + categories.map(c => '<option>' + esc(c) + '</option>').join("");
+  $("#ex-cats").innerHTML = categories.map(c =>
+    '<span class="chip" style="cursor:default">' + esc(c) + (expenses.some(e => e.cat === c) ? '' : ' <button class="iconbtn" style="min-width:24px;min-height:24px;border:none;font-size:13px" data-delcat="' + esc(c) + '" aria-label="Delete category ' + esc(c) + '">✕</button>') + '</span>').join("");
+  $$("#ex-cats [data-delcat]").forEach(b => b.addEventListener("click", () => {
+    categories = categories.filter(c => c !== b.dataset.delcat); save(CAT_KEY, categories); renderExpense();
+  }));
+}
+function renderExpense(){
+  renderCats();
+  const now = new Date();
+  const total = expenses.reduce((s, e) => s + e.amt, 0);
+  const month = expenses.filter(e => { const d = new Date(e.date + "T12:00:00"); return d.getMonth() === now.getMonth() && d.getFullYear() === now.getFullYear(); }).reduce((s, e) => s + e.amt, 0);
+  $("#ex-total").textContent = inr(total); $("#ex-month").textContent = inr(month); $("#ex-count").textContent = expenses.length;
+  // last 7 days chart
+  const daysArr = [];
+  for(let i = 6; i >= 0; i--){ const d = new Date(); d.setDate(d.getDate() - i); const key = d.toISOString().slice(0,10);
+    daysArr.push({ key, label: ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"][d.getDay()], amt: expenses.filter(e => e.date === key).reduce((s, e) => s + e.amt, 0) }); }
+  const max = Math.max(...daysArr.map(d => d.amt), 1);
+  $("#ex-chart").innerHTML = expenses.length
+    ? '<div class="bar-wrap">' + daysArr.map(d => '<div class="bar-col"><span class="bv">' + (d.amt ? inr(d.amt) : "") + '</span><div class="bar" style="height:' + Math.max(3, d.amt / max * 100) + '%"></div><span class="bl">' + d.label + '</span></div>').join("") + '</div>'
+    : '<div class="empty">No expenses yet — add your first one on the left.</div>';
+  // category chart
+  const byCat = categories.map(c => ({ c, amt: expenses.filter(e => e.cat === c).reduce((s, e) => s + e.amt, 0) })).filter(x => x.amt > 0).sort((a, b) => b.amt - a.amt);
+  $("#ex-cat-chart").innerHTML = byCat.length
+    ? byCat.map(x => '<div class="catbar"><div class="top"><span>' + esc(x.c) + '</span><span>' + inr(x.amt) + ' · ' + Math.round(x.amt / total * 100) + '%</span></div><div class="track"><div class="fill" style="width:' + (x.amt / total * 100) + '%;background:' + catColor(x.c) + '"></div></div></div>').join("")
+    : '<div class="empty">Category breakdown will appear here once you add expenses.</div>';
+  // list
+  const f = $("#ex-filter").value;
+  const list = expenses.filter(e => !f || e.cat === f).slice().sort((a, b) => b.date.localeCompare(a.date) || b.id - a.id);
+  $("#ex-list").innerHTML = list.length ? list.map(e =>
+    '<div class="rowitem"><span style="width:11px;height:11px;border-radius:50%;background:' + catColor(e.cat) + ';flex:0 0 auto"></span>' +
+    '<div style="flex:1;min-width:0"><div style="font-weight:800;font-size:14.5px">' + esc(e.title) + '</div>' +
+    '<div style="color:var(--muted);font-size:12.5px;font-weight:600">' + esc(e.cat) + ' · ' + esc(e.date) + '</div></div>' +
+    '<b>' + inr(e.amt) + '</b><button class="iconbtn" data-delex="' + e.id + '" aria-label="Delete expense">🗑</button></div>').join("")
+    : '<div class="empty">' + (expenses.length ? "Nothing in this category." : "No expenses yet. Add one above to start tracking.") + '</div>';
+  $$("#ex-list [data-delex]").forEach(b => b.addEventListener("click", () => { expenses = expenses.filter(e => e.id !== Number(b.dataset.delex)); save(EX_KEY, expenses); renderExpense(); }));
+}
+$("#ex-add").addEventListener("click", () => {
+  const title = $("#ex-title").value.trim(), amt = parseFloat($("#ex-amt").value), date = $("#ex-date").value, cat = $("#ex-cat").value;
+  if(!title || !(amt > 0) || !date){ showMsg($("#ex-msg"), "Please fill the name, a valid amount, and the date."); return; }
+  expenses.push({ id: Date.now(), title, amt, date, cat }); save(EX_KEY, expenses);
+  $("#ex-title").value = ""; $("#ex-amt").value = ""; renderExpense(); showMsg($("#ex-msg"), "Expense added ✓", true);
+});
+$("#ex-addcat").addEventListener("click", () => {
+  const v = $("#ex-newcat").value.trim(); if(!v) return;
+  if(categories.some(c => c.toLowerCase() === v.toLowerCase())){ showMsg($("#ex-msg"), "That category already exists."); return; }
+  categories.push(v); save(CAT_KEY, categories); $("#ex-newcat").value = ""; renderExpense(); showMsg($("#ex-msg"), "Category “" + v + "” added ✓", true);
+});
+$("#ex-filter").addEventListener("change", renderExpense);
+renderExpense();
+</script>
+
+</body>
+</html>
